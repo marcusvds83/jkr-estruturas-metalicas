@@ -111,6 +111,14 @@ console.log('Carregando Next.js standalone server...');
 console.log('Aguardando "Ready" do Next.js...');
 console.log('');
 
+// FIX Render: o standalone server.js do Next usa process.env.HOSTNAME como
+// endereco de bind. O Render define HOSTNAME com o hostname INTERNO do
+// container (ex.: srv-xxxx-abc), que pode nao ser bindavel -> servidor nao
+// escuta em 0.0.0.0 -> health check falha -> 502. Forcamos 0.0.0.0 ANTES
+// de carregar o server (mesma medida do start do package.json).
+process.env.HOSTNAME = '0.0.0.0';
+console.log('HOSTNAME forçado para 0.0.0.0 (fix Render)');
+
 try {
   require(standalonePath);
   console.log('Server carregado com sucesso');
