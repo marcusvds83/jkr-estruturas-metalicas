@@ -40,11 +40,17 @@ function AuthScreen({ onAuth }: { onAuth: (key: string) => void }) {
         client.getCertStatus(),
       ]);
       if (h.status === "rejected") throw new Error((h.reason as Error).message || "Servidor nao respondeu");
-      // cert pode falhar em dev sem API_KEY configurada (modo dev libera tudo)
-      // mas em producao com API_KEY configurada, falha de cert = chave invalida
-      if (cert.status === "rejected" && h.value?.servico) {
-        // Tudo bem em dev, mas alerta
-        console.warn("Cert status falhou (pode ser normal em dev sem API_KEY):", (cert.reason as Error).message);
+      // Em PRODUCAO a API Key e validada de verdade aqui: cert-status exige
+      // x-api-key correta. Chave errada/truncada = login rejeitado com
+      // mensagem clara (antes deixava entrar e falhava depois no Setup).
+      if (cert.status === "rejected") {
+        if (h.value?.ambiente === "production") {
+          throw new Error(
+            "API Key invalida. Copie a chave EXATA configurada no Render (env API_KEY) — sem cortar caracteres."
+          );
+        }
+        // Dev sem API_KEY configurada: libera com alerta
+        console.warn("Cert status falhou (normal em dev sem API_KEY):", (cert.reason as Error).message);
       }
       client.setApiKey(apiKey.trim());
       onAuth(apiKey.trim());

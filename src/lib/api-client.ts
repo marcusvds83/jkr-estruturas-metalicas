@@ -56,7 +56,7 @@ export class ApiClient {
 
   // === Health ===
   health() {
-    return this.json<{ servico: string; versao: string; odoo: any; firebase: any; nfe: any }>('GET', '/api/v1/health');
+    return this.json<{ servico: string; versao: string; ambiente: string; odoo: any; firebase: any; nfe: any }>('GET', '/api/v1/health');
   }
 
   // === Certificado ===
