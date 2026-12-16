@@ -25,6 +25,13 @@ export async function register() {
     return;
   }
 
+  // Polling só com POLLING_ENABLED=1 (plano Free tem 512MB; imports pesados
+  // do ciclo de emissão podem causar OOM logo após o boot).
+  if (process.env.POLLING_ENABLED !== '1') {
+    console.log('[INSTRUMENTATION] Polling desabilitado (ative com POLLING_ENABLED=1)');
+    return;
+  }
+
   console.log(`[INSTRUMENTATION] Iniciando polling de emissões/cancelamentos a cada ${intervalMs / 1000}s`);
 
   let pollingRunning = false;

@@ -164,10 +164,19 @@ async function pollingTick() {
 }
 
 // Inicia polling 10s após o server subir
-if (process.env.NODE_ENV === 'production' && POLLING_API_KEY) {
+// ATENÇÃO: POLLING_ENABLED=1 necessário para ativar (evita OOM no plano Free
+// de 512MB — o instrumentation.ts do Next também pode fazer o polling).
+// Ligar depois que o serviço estiver estável no Render.
+if (process.env.NODE_ENV === 'production' && POLLING_API_KEY && process.env.POLLING_ENABLED === '1') {
   console.log(`[POLLING] Iniciando polling automático a cada ${POLLING_INTERVAL_MS / 1000}s`);
   setTimeout(pollingTick, 10000);
   setInterval(pollingTick, POLLING_INTERVAL_MS);
 } else {
-  console.log('[POLLING] Polling desabilitado (NODE_ENV != production ou API_KEY ausente)');
+  console.log('[POLLING] Polling desabilitado (ative com POLLING_ENABLED=1)');
 }
+
+// === Monitor de memória (diagnóstico de OOM no plano Free) ===
+setInterval(() => {
+  const m = process.memoryUsage();
+  console.log(`[MEM] rss=${Math.round(m.rss / 1024 / 1024)}MB heapUsed=${Math.round(m.heapUsed / 1024 / 1024)}MB`);
+}, 60000);
