@@ -1,0 +1,105 @@
+# Render Blueprint — middleware NF-e JKR ESTRUTURAS METÁLICAS
+# Referência: mesmo formato do render.yaml da MGBP, adaptado para a JKR.
+# O serviço já foi criado manualmente no Render (web service jkr-estruturas-metalicas,
+# repo marcusvds83/jkr-estruturas-metalicas, branch main, autoDeploy).
+# Este arquivo serve de referência das env vars usadas pelo código.
+# Secrets ficam como sync:false e devem ser definidos no painel (Environment).
+services:
+  - type: web
+    name: jkr-estruturas-metalicas
+    runtime: node
+    plan: free          # plano atual. Recomendado: starter (evita sleep de 15 min)
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: node start-with-logs.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_PRODUCTION
+        value: "false"
+      - key: PORT
+        value: 10000
+      - key: API_KEY
+        sync: false
+      - key: ODOO_ENABLED
+        value: "1"
+      - key: ODOO_URL
+        value: https://jkr-estruturas-metalicas.odoo.com
+      - key: ODOO_DB
+        value: jkr-estruturas-metalicas
+      - key: ODOO_USER
+        value: marcus@nytro.com.br
+      - key: ODOO_API_KEY
+        sync: false
+      - key: ODOO_POLLING_MS
+        value: "20000"
+      - key: POLLING_INTERVAL_MS
+        value: "60000"
+      - key: FIREBASE_PROJECT_ID
+        value: cofre-nfe-jkr
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: FIREBASE_CERT_COLLECTION
+        value: certificados
+      - key: FIREBASE_CERT_DOC_ID
+        value: jkr-a1
+      - key: NFE_EMISSAO_MODO
+        value: proprio
+      - key: NFE_UF
+        sync: false          # UF da JKR (dados cadastrais a confirmar)
+      - key: NFE_TP_AMB
+        value: "2"           # 2=homologação (trocar para 1 após testes SEFAZ)
+      - key: NFE_CERT_DIR
+        value: /var/data
+      - key: NFE_CERT_KEK
+        sync: false
+      - key: NFE_DANFE_PROVIDER
+        value: local
+      - key: NFE_TLS_INSECURE
+        value: "0"
+      - key: NFE_STATUS_ON_ERROR
+        value: erro
+      # Emitente JKR (fallbacks caso o cadastro no Odoo não tenha o dado)
+      - key: NFE_EMIT_CNPJ
+        sync: false
+      - key: NFE_EMIT_IE
+        sync: false
+      - key: NFE_EMIT_IM
+        sync: false
+      - key: NFE_EMIT_COD_MUN
+        sync: false          # código IBGE do município (7 dígitos)
+      # Parâmetros de negócio JKR
+      - key: MGBP_REGIME_TRIBUTARIO
+        sync: false          # regime tributário da JKR (a confirmar; nome mantido por compatibilidade)
+      - key: MGBP_NCM_PADRAO
+        value: "73089090"    # estruturas de aço — SUGESTÃO, confirmar
+      - key: JKR_ICMS_ALIQOTA
+        value: "0"           # CONFIRMAR antes de produzir
+      - key: JKR_IPI_ALIQOTA
+        value: "0"           # CONFIRMAR antes de produzir
+      - key: JKR_ORIGEM_PADRAO
+        value: "0"           # 0 = nacional
+      - key: JKR_UNIDADE_PADRAO
+        value: "UN"
+      - key: JKR_ESTOQUE_OBRIGATORIO
+        value: "0"           # v1: estoque origem opcional
+      - key: LOG_LEVEL
+        value: info
+
+  # Cron keepalive (opcional — requer plano pago no Render).
+  # No plano Free, use um ping externo gratuito (ex.: GitHub Actions a cada 10 min).
+  # - type: cron
+  #   name: jkr-keepalive
+  #   runtime: node
+  #   plan: starter
+  #   schedule: "*/5 * * * *"
+  #   buildCommand: "true"
+  #   startCommand: "curl -fs -H 'x-api-key: $API_KEY' $RENDER_EXTERNAL_URL/api/v1/nfe/process-pending || true"
+  #   envVars:
+  #     - key: API_KEY
+  #       sync: false
