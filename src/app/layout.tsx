@@ -5,8 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: "NF-e JKR Estruturas Metálicas - Fiscal Cloud",
   description:
-    "Middleware de emissao propria de NF-e para JKR Estruturas Metálicas (eletrodomesticos importados). Integra Odoo + SEFAZ com certificado A1.",
-  keywords: ["NF-e", "JKR Estruturas Metálicas", "Odoo", "SEFAZ", "Fiscal", "ERP", "Importacao"],
+    "Middleware de emissao propria de NF-e para a JKR Estruturas Metálicas. Integra Odoo + SEFAZ com certificado A1.",
+  keywords: ["NF-e", "JKR Estruturas Metálicas", "Odoo", "SEFAZ", "Fiscal", "ERP", "Estruturas de aço"],
   authors: [{ name: "NFE-JKR-Brasil" }],
 };
 

@@ -73,14 +73,35 @@ process.on('unhandledRejection', (reason, promise) => {
 // Verifica se .next/standalone/server.js existe
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 const standalonePath = path.join(process.cwd(), '.next', 'standalone', 'server.js');
 console.log('');
 console.log('Verificando:', standalonePath);
 if (!fs.existsSync(standalonePath)) {
-  console.error('!!! ARQUIVO NAO ENCONTRADO !!!');
-  console.error('O build do Next.js nao gerou .next/standalone/server.js');
-  console.error('Verifique o Build Command: npm install --legacy-peer-deps && npm run build');
-  process.exit(1);
+  // AUTO-HEAL: se o Build Command do Render ficou com o padrao (npm install)
+  // o build do Next nao rodou. Tentamos construir agora mesmo no start.
+  console.error('!!! .next/standalone/server.js NAO ENCONTRADO !!!');
+  console.error('Causa provavel: Build Command do Render nao executou "npm run build".');
+  console.log('AUTO-HEAL: executando o build agora dentro do start (pode demorar alguns minutos)...');
+  try {
+    if (!fs.existsSync(path.join(process.cwd(), 'node_modules'))) {
+      console.log('AUTO-HEAL: node_modules ausente — rodando npm install --legacy-peer-deps...');
+      execSync('npm install --legacy-peer-deps --no-audit --no-fund', { stdio: 'inherit', cwd: process.cwd() });
+    }
+    execSync('npm run build', { stdio: 'inherit', cwd: process.cwd() });
+  } catch (e) {
+    console.error('!!! AUTO-HEAL: BUILD FALHOU !!!');
+    console.error('Erro:', e.message);
+    console.error('Configure no Render > Settings > Build & Deploy:');
+    console.error('  Build Command: npm install --legacy-peer-deps && npm run build');
+    console.error('  Start Command: node start-with-logs.js');
+    process.exit(1);
+  }
+  if (!fs.existsSync(standalonePath)) {
+    console.error('!!! AUTO-HEAL: build rodou mas o standalone nao foi gerado. Abortando.');
+    process.exit(1);
+  }
+  console.log('AUTO-HEAL: build concluido com sucesso. Subindo o servidor...');
 }
 console.log('✓ Arquivo encontrado:', fs.statSync(standalonePath).size, 'bytes');
 console.log('');
